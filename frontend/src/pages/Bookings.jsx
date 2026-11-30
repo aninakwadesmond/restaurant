@@ -7,17 +7,55 @@ import {
   faUserGroup,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLoaderData, useNavigate, useParams } from 'react-router-dom';
 import Button from '../components/homeComponent/Button';
 import Footer from '../components/homeComponent/Footer';
+import api from '../../axios/api';
+import { useDispatch, useSelector } from 'react-redux';
+import { toast } from 'react-toastify';
+import { setUser } from '../stores/HomeSlice';
+import { setCurrentData } from '../stores/productSlice';
 
 function Bookings() {
   const navigate = useNavigate();
+  const data = useLoaderData();
+  const dispatch = useDispatch();
+
+  const { user } = useSelector((state) => state.home);
+  const { id } = useParams();
+
+  useEffect(() => {
+    if (!data) return;
+    console.log(data, data?.data);
+    dispatch(setUser(data?.data));
+  }, [data]);
+
+  const { currentData } = useSelector((state) => state.product);
+
+  // const  = useNavi
+
+  useEffect(() => {
+    async function fetchData() {
+      if (currentData) return;
+      try {
+        const { data } = await api.get(`/dinner/${id}`);
+
+        dispatch(setCurrentData(data?.data));
+      } catch (error) {
+        navigate('..');
+        throw new Response(JSON.stringify(error?.message), { status: 500 });
+      }
+    }
+
+    fetchData();
+  }, [currentData]);
 
   function handleOrder() {
     navigate('/booked/1');
   }
+
+  const SERVER_URL = import.meta.env.VITE_SERVER_URL;
   return (
     <>
       <div className="pt-25 px-6 bg-white ">
@@ -32,17 +70,17 @@ function Bookings() {
           <div className="flex item-start gap-4">
             <div className="w-23 h-25 rounded-md overflow-hidden">
               <img
-                src="/restaurant_2.jpg"
+                src={`${SERVER_URL}/${currentData?.image}`}
                 alt="table of men"
                 className="w-full h-full object-cover rounded-md overflow-hidden"
               />
             </div>
             <div className="flex flex-col items-start gap-1 pt-2">
               <p className="uppercase tracking-widest text-amber-800 font-semibold text-[.6rem] ">
-                french, chinese
+                {currentData?.title}
               </p>
               <p className="capitalize font-semibold tracking-wide text-gray-900/80 text-[1.1rem]">
-                Maize & Malt
+                {currentData?.heading}
               </p>
               <p className="text-amber-800 flex gap-1 items-center">
                 <FontAwesomeIcon
@@ -50,7 +88,7 @@ function Bookings() {
                   className="text-[.8rem]"
                 />
                 <span className="text-gray-800/80 text-[.7rem] font-semibold ">
-                  Bangalore
+                  {currentData?.location}
                 </span>
               </p>
             </div>
@@ -85,18 +123,21 @@ function Bookings() {
           <div className="w-full flex flex-col gap-4">
             <GuestInput
               type="text"
-              defaultValue={'DESMOND ANINAKWA'}
+              defaultValue={user?.fullName}
               title="full name"
+              name={user?.fullName}
             />
             <GuestInput
               type="text"
-              defaultValue={'aninakwahdesmond3@gmial.com'}
+              defaultValue={user?.email}
               title="email address"
+              name={user?.email}
             />
             <GuestInput
               type="tel"
-              defaultValue={'0248490032'}
+              defaultValue={user?.phoneNumber}
               title="phone number"
+              name={user?.phoneNumber}
             />
             <SelectOccassion title="occasion" />
             <SpecialRequest title="special requests (optional)" />
@@ -264,6 +305,18 @@ function LinkPrevious({ isLast = false, path = '' }) {
       )}
     </>
   );
+}
+
+export async function loader() {
+  try {
+    const { data } = await api.get('/users/user');
+    console.log('user data from userLoader', data);
+    return data;
+  } catch (error) {
+    toast.error(error?.response?.data?.message);
+    console.log(error?.response?.data?.message);
+    return;
+  }
 }
 
 export default Bookings;

@@ -1,12 +1,12 @@
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import Home from './pages/Home';
+import Home, { loader as dinnerLoader } from './pages/Home';
 import RootNavigation from './components/homeComponent/RootNavigation';
 import Restaurants from './pages/Restaurants';
 import { Provider } from 'react-redux';
 import store from './stores/store';
 import Details from './pages/Details';
-import Reservation from './pages/Reservation';
-import Bookings from './pages/Bookings';
+import Reservation, { loader as verifyToken } from './pages/Reservation';
+import Bookings, { loader as userLoader } from './pages/Bookings';
 import Booked from './pages/Booked';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -17,12 +17,14 @@ const router = createBrowserRouter([
     path: '/',
     element: <RootNavigation />,
     action: LoginAction,
+    loader: verifyToken,
+    id: 'verify-token',
     children: [
-      { index: true, element: <Home /> },
-      { path: 'search', element: <Restaurants /> },
+      { index: true, element: <Home />, loader: dinnerLoader },
+      { path: 'search', element: <Restaurants />, action: LoginAction },
       { path: 'details/:id', element: <Details /> },
       { path: 'dashboard', element: <Reservation /> },
-      { path: 'booking/:id', element: <Bookings /> },
+      { path: 'booking/:id', element: <Bookings />, loader: userLoader },
       { path: 'booked/:id', element: <Booked /> },
     ],
   },

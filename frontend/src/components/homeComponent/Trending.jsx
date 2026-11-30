@@ -1,7 +1,7 @@
 import DiningItem from './DiningItem';
 import { SectionHeader } from './SectionHeader';
 
-function Trending({ noHeader = false }) {
+function Trending({ noHeader = false, images }) {
   return (
     <div className="px-6 w-full ">
       {!noHeader && (
@@ -13,7 +13,9 @@ function Trending({ noHeader = false }) {
       )}
 
       <div className="flex flex-col items-start gap-8">
-        <DiningItem
+        {images?.length > 0 &&
+          images?.map((dinner) => <DiningItem dinner={dinner} />)}
+        {/* <DiningItem
           image="/default_restaurant_Img.jpeg"
           title="italian"
           heading="Terraza Cilco"
@@ -33,7 +35,7 @@ function Trending({ noHeader = false }) {
           heading="L'Essence"
           location="Manhattan,NY"
           slots={[18, 20]}
-        />
+        /> */}
       </div>
     </div>
   );

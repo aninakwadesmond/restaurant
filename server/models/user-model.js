@@ -66,6 +66,6 @@ userSchema.methods.comparePassword = async function (password) {
   return await bcrypt.compare(password, this.password);
 };
 
-const Users = mongoose.model('users', userSchema);
+const Users = mongoose.model('Users', userSchema);
 
 module.exports = { Users };

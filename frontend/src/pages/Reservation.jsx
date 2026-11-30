@@ -9,13 +9,28 @@ import Button from '../components/homeComponent/Button';
 import DiningItem from '../components/homeComponent/DiningItem';
 import Trending from '../components/homeComponent/Trending';
 import Footer from '../components/homeComponent/Footer';
-import { Link } from 'react-router-dom';
+import { Link, redirect, useLoaderData, useNavigate } from 'react-router-dom';
 import Reference from '../components/Books/Reference';
 import BookingSwiper from '../components/swiper/BookingSwiper';
 import { SwiperSlide } from 'swiper/react';
+import api from '../../axios/api';
+import { toast } from 'react-toastify';
+import { useEffect } from 'react';
+import { useDispatch } from 'react-redux';
+import { setShowModal } from '../stores/HomeSlice';
 
 function Reservation() {
   // const bookingArray = []
+  const data = useLoaderData();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    if (!data) {
+      dispatch(setShowModal());
+      // navigate('/');
+    }
+  }, [data]);
   return (
     <div className="flex flex-col items-start mt-25 gap-8 w-full px-6  no-scrollbar scroll-smooth">
       <div className="flex flex-col gap-[.1rem]">
@@ -114,6 +129,19 @@ function Booking() {
       </div>
     </div>
   );
+}
+
+export async function loader() {
+  try {
+    const { data } = await api.get('/users/verifyToken');
+    console.log('data from loader', data);
+    toast.success(data?.success);
+    return data;
+  } catch (error) {
+    console.error(error?.response);
+    console.log('error', error?.response.data, error?.response.status);
+    // toast.error(error?.response?.data?.message);
+  }
 }
 
 export default Reservation;

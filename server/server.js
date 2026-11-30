@@ -5,6 +5,9 @@ const userRegister = require('./routes/users');
 const { connectMongoose } = require('./utils/connectMongoose');
 const cookieParser = require('cookie-parser');
 const allowOrigins = ['http://localhost:5173', 'http://localhost:5174'];
+const path = require('node:path');
+const { dinner } = require('./routes/dinner');
+const { order } = require('./routes/order');
 
 const app = express();
 
@@ -41,5 +44,9 @@ async function startServer() {
 startServer();
 
 app.use('/users', userRegister);
+app.use('/dinner', dinner);
+app.use('/orders', order);
+
+app.use('/uploads', express.static(path.resolve('uploads')));
 
 app.listen(port, () => console.log(`Listening to port: ${port}`));

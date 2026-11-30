@@ -6,6 +6,8 @@ const {
   updateUserServer,
   deleteUserServices,
   getUserByIdServer,
+  verifyTokenServer,
+  uploadProductImageService,
 } = require('../services/user-service');
 
 async function getUsers(req, res) {
@@ -32,6 +34,14 @@ async function logoutUser(req, res) {
   logoutUserServer(req, res);
 }
 
+async function verifyToken(req, res) {
+  verifyTokenServer(req, res);
+}
+
+async function uploadProductImage(req, res) {
+  uploadProductImageService(req, res);
+}
+
 module.exports = {
   getUsers,
   registerUser,
@@ -40,4 +50,6 @@ module.exports = {
   loginUser,
   logoutUser,
   getUserById,
+  verifyToken,
+  uploadProductImage,
 };

@@ -1,7 +1,13 @@
 import { faEnvelope, faIdCard } from '@fortawesome/free-regular-svg-icons';
 import { faClose, faUser, faUserLock } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Link, NavLink, Form } from 'react-router-dom';
+import {
+  Link,
+  NavLink,
+  Form,
+  useNavigate,
+  useNavigation,
+} from 'react-router-dom';
 import Button from '../homeComponent/Button';
 import { faPhoneFlip } from '@fortawesome/free-solid-svg-icons/faPhoneFlip';
 import { useEffect, useRef, useState } from 'react';
@@ -13,6 +19,7 @@ import { toast } from 'react-toastify';
 function Signin() {
   const { sign } = useSelector((state) => state.home);
   const dispatch = useDispatch();
+  const navigation = useNavigation();
 
   function onCloseModal() {
     dispatch(setShowModal());
@@ -82,6 +89,13 @@ function Signin() {
                   name="email"
                 />
                 <Input
+                  title="ghana card number"
+                  icon={faIdCard}
+                  placeholder="GHA-123456789-1"
+                  type="text"
+                  name="ghanaCard"
+                />
+                <Input
                   title="password"
                   icon={faUserLock}
                   placeholder="..........."
@@ -132,7 +146,8 @@ function Signin() {
           </FormInput>
           <div className="w-full flex flex-col gap-4">
             <Button
-              title="login"
+              disable={navigation.state === 'submitting'}
+              title={navigation.state === 'submitting' ? 'submitting' : 'login'}
               style="bg-black text-white h-10"
               type="submit"
             />
@@ -161,7 +176,7 @@ function SignType({ title }) {
     dispatch(setSign({ title }));
   }
   return (
-    <NavLink
+    <div
       className={`uppercase tracking-wide font-semibold  py-4 ${sign === title ? 'border-b-2 border-b-black/70  text-gray-800' : 'bg-black/5 text-gray-800/50'} px-8 w-1/2 text-center  text-[.8rem] cursor-pointer relative `}
       onClick={handleSign}
     >
@@ -173,7 +188,7 @@ function SignType({ title }) {
           onClick={onCloseModal}
         />
       )}
-    </NavLink>
+    </div>
   );
 }
 
@@ -234,14 +249,28 @@ export async function action({ request, params }) {
 
   const formInputs = Object.fromEntries(response.entries());
 
+  console.log('formInput', formInputs);
+  let URL_PATH = '/users';
+
+  if (Object.keys(formInputs).length <= 3) {
+    URL_PATH = '/users/login';
+  }
+
   try {
-    const { data } = await api.post('/users', formInputs);
+    const { data } = await api.post(URL_PATH, formInputs);
 
     toast.success('user successfully created');
     return data;
   } catch (error) {
-    console.log(error, error?.response.data);
-    toast.error(error?.response?.data?.message || 'Something went wrong');
+    console.log(error, error?.response.data.errors);
+    // console.log(
+    //   error,
+    //   error?.response?.data?.errors.map((error) => error.message).join('\n'),
+    // );
+    toast.error(
+      error?.response?.data?.errors?.map((error) => error.message).join('\n') ||
+        error?.response.data.message,
+    );
     console.log(error);
     console.error(error);
   }

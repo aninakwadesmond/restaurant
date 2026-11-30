@@ -14,9 +14,14 @@ import { faUserGroup } from '@fortawesome/free-solid-svg-icons/faUserGroup';
 import { useEffect, useRef, useState } from 'react';
 import Button from '../components/homeComponent/Button';
 import Footer from '../components/homeComponent/Footer';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { setShowModal } from '../stores/HomeSlice';
+import api from '../../axios/api';
+import { setCurrentData } from '../stores/productSlice';
 // import { useLocation } from 'react-router-dom';
 
+const SERVER_URL = import.meta.env.VITE_SERVER_URL;
 function Details() {
   const selectRef = useRef(null);
   const dateRef = useRef(null);
@@ -26,30 +31,66 @@ function Details() {
   });
 
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { currentData } = useSelector((state) => state.product);
+  const { id } = useParams();
+  // const navigate = useNavigate();
+
+  useEffect(() => {
+    async function fetchCurrentData() {
+      if (currentData) return;
+      console.log('id', id);
+
+      try {
+        const { data } = await api.get(`/dinner/${id}`);
+        dispatch(setCurrentData(data?.data));
+      } catch (error) {
+        throw new Response(
+          JSON.stringify(
+            error?.response?.data?.message || 'data cannot be reach',
+          ),
+
+          navigate('..'),
+        );
+      }
+    }
+
+    fetchCurrentData();
+  }, [currentData]);
 
   function onSetUser(field, value) {
     setUser((user) => ({ ...user, [field]: value }));
   }
 
   function handleOrder() {
-    navigate('/booking/1');
+    navigate(`/booking/${currentData?._id}`);
   }
+
+  function handleLogin() {
+    dispatch(setShowModal());
+  }
+
+  const { user: isUser } = useSelector((state) => state.home);
   return (
     <div className="mt-16 flex flex-col gap-6  w-full">
       <div className="h-100 w-screen relative">
         <div className="absolute w-full h-full bg-black/60 top-0 bottom-0 right-0 left-0 z-10"></div>
         <img
-          src="/restaurant_8.png"
+          src={
+            currentData?.image
+              ? `${SERVER_URL}/${currentData?.image}`
+              : '/restaurant_8.png'
+          }
           alt="image"
           className="w-full h-full contrast-110"
         />
         <div className="absolute bottom-10 left-5 w-full  z-20 ">
           <div className="flex flex-col items-start gap-2">
             <p className="uppercase bg-amber-100 tracking-wide font-semibold px-4 py-1 text-[.7rem] text-amber-600 rounded-md">
-              italian
+              {currentData ? currentData.title : 'italian'}
             </p>
             <h2 className="tracking-tight font-bold text-white/90 text-[2rem]">
-              TUDO Restaurant
+              {currentData ? currentData.heading : 'TUDO Restaurant'}
             </h2>
             <div className="flex gap-3 items-center">
               <p className="font-semibold text-white text-[.9rem]">
@@ -108,11 +149,20 @@ function Details() {
             />
             <AvailableTImes />
 
-            <Button
-              title="reserve now"
-              style="bg-black/95 text-white"
-              onHandleOrder={handleOrder}
-            />
+            {isUser ? (
+              <Button
+                title="reserve now"
+                style="bg-black/95 text-white"
+                onHandleOrder={handleOrder}
+              />
+            ) : (
+              <Button
+                title="Login"
+                style="bg-black/95 text-white"
+                onHandleOrder={handleLogin}
+              />
+            )}
+
             <OrderRight />
           </div>
         </div>
@@ -133,30 +183,22 @@ function OrderRight() {
 }
 
 function AvailableTImes() {
+  const { currentData } = useSelector((state) => state.product);
   return (
     <div className="flex flex-col gap-2">
       <h2 className="font-semibold text-black/50 uppercase tracking-tight text-[.7rem]">
         Available times
       </h2>
       <div className="flex items-center gap-4">
-        <button
-          type="button"
-          className=" px-6 rounded-sm border-[.1rem] border-black/20 py-2  w-26 text-[.6rem] font-semibold text-black/80 tracking-wide"
-        >
-          20:00
-        </button>
-        <button
-          type="button"
-          className=" px-6 rounded-sm border-[.1rem] border-black/20 py-2  w-26 text-[.6rem] font-semibold text-black/80 tracking-wide "
-        >
-          21:00
-        </button>
-        <button
-          type="button"
-          className=" px-6 rounded-sm border-[.1rem] border-black/20 py-2  w-26 text-[.6rem] font-semibold text-black/80 tracking-wide"
-        >
-          21:30
-        </button>
+        {currentData &&
+          currentData?.slots.map((slot) => (
+            <button
+              type="button"
+              className=" px-6 rounded-sm border-[.1rem] border-black/20 py-2  w-26 text-[.6rem] font-semibold text-black/80 tracking-wide "
+            >
+              {`${slot}:00`}
+            </button>
+          ))}
       </div>
     </div>
   );

@@ -1,16 +1,30 @@
 import { faLocationDot, faStar } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Link } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { Link, useNavigate } from 'react-router-dom';
+import { setCurrentData } from '../../stores/productSlice';
 
-function DiningItem({ image, title, heading, location, slots = [] }) {
+const SERVER_URL = import.meta.env.VITE_SERVER_URL;
+
+function DiningItem({ dinner }) {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  function handleNavigateDetails(data) {
+    dispatch(setCurrentData(data));
+    navigate(`/details/${data._id}`);
+  }
+  const { image, title, heading, location, slots } = dinner;
   return (
-    <Link
-      to={`/details/${slots[Math.ceil(Math.random() * Number(slots.length))]}`}
+    <div
+      // to={`/details/${slots[Math.ceil(Math.random() * Number(slots.length))]}`}
+
       className="w-full rounded-md shadow-lg bg-white "
+      onClick={() => handleNavigateDetails(dinner)}
     >
       <div className="w-full h-80 rounded-t-sm overflow-hidden relative">
         <img
-          src={image}
+          src={`${SERVER_URL}/${image}`}
           alt="dining table"
           className="w-full h-full object-center rounded-t-sm overflow-hidden contrast-125"
         />
@@ -57,7 +71,7 @@ function DiningItem({ image, title, heading, location, slots = [] }) {
           </div>
         </div>
       </div>
-    </Link>
+    </div>
   );
 }
 

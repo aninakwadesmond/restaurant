@@ -5,6 +5,7 @@ const initialState = {
   sign: 'Sign in',
   showModal: false,
   role: 'customer',
+  user: null,
 };
 const HomeSlice = createSlice({
   name: 'HomeSlice',
@@ -27,9 +28,12 @@ const HomeSlice = createSlice({
     setRole: (state, action) => {
       state.role = action.payload;
     },
+    setUser: (state, action) => {
+      state.user = action.payload;
+    },
   },
 });
 
-export const { setDropdown, setSign, setShowModal, setRole } =
+export const { setDropdown, setSign, setShowModal, setRole, setUser } =
   HomeSlice.actions;
 export default HomeSlice.reducer;

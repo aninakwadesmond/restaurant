@@ -5,10 +5,16 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useEffect, useState } from 'react';
-import { Outlet, useLocation, Link } from 'react-router-dom';
+import {
+  Outlet,
+  useLocation,
+  Link,
+  useActionData,
+  useRouteLoaderData,
+} from 'react-router-dom';
 import Dropdown from './Dropdown';
 import { useDispatch, useSelector } from 'react-redux';
-import { setDropdown } from '../../stores/HomeSlice';
+import { setDropdown, setShowModal, setUser } from '../../stores/HomeSlice';
 import Signin from '../logins/Signin';
 
 function RootNavigation() {
@@ -19,6 +25,25 @@ function RootNavigation() {
 
   const dispatch = useDispatch();
   const { dropdown, showModal } = useSelector((state) => state.home);
+
+  const data = useActionData();
+  const token = useRouteLoaderData('verify-token');
+
+  useEffect(() => {
+    if (!data) return;
+    console.log('submit data', data);
+    dispatch(setShowModal());
+    dispatch(setDropdown('false'));
+    console.log('data to set ', data);
+    dispatch(setUser(data?.data));
+  }, [data]);
+
+  useEffect(() => {
+    if (token) {
+      console.log('token', token);
+      dispatch(setUser(token.data));
+    }
+  }, [token]);
 
   function handleToggleDropdown() {
     dispatch(setDropdown());

@@ -2,9 +2,8 @@ const jwt = require('jsonwebtoken');
 const { Users } = require('../models/user-model');
 
 async function validateUserToken(req, res, next) {
-  console.log(req);
   const token = req.cookies?.jwt || req.cookies?.token;
-  console.log(token, req.cookies, req.cookie);
+  console.log(token, req.cookies);
 
   if (!token)
     return res
