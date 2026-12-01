@@ -18,8 +18,8 @@ async function getAllDinnerServicepost(req, res) {
 async function getAllDinnerService(req, res) {
   const reqQuery = req.query;
 
-  const limit = reqQuery.limit || 4;
-  const pages = reqQuery.page || 1;
+  const limit = +reqQuery.limit || 4;
+  const pages = +reqQuery.page || 1;
 
   let skip = (pages - 1) * limit;
   const totalCOunt = await Dinner.countDocuments();

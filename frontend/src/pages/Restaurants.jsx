@@ -13,16 +13,38 @@ import Footer from '../components/homeComponent/Footer';
 import { useDispatch, useSelector } from 'react-redux';
 import Signin from '../components/logins/Signin';
 import { setDropdown } from '../stores/HomeSlice';
+import api from '../../axios/api';
+import { useState } from 'react';
 
 // className="w-full flex flex-col gap-y-20 bg-amber-800  min-w-0 px-0 "
 function Restaurants() {
   const { dropdown } = useSelector((state) => state.home);
   const { showModal } = useSelector((state) => state.home);
 
+  const [dinner, setDinner] = useState(null);
+
   // const dispatch = useDispatch();
   // useEffect(() => {
   //   dispatch(setDropdown('false'));
   // }, []);
+
+  useEffect(() => {
+    async function loadSearchData() {
+      const limit = 6;
+      try {
+        const { data } = await api.get(`/dinner?limit=${limit}`);
+        setDinner(data?.data);
+      } catch (error) {
+        throw new Response(
+          JSON.stringify({
+            message: error?.response?.data?.message || 'Something went wrong',
+          }),
+        );
+      }
+    }
+
+    loadSearchData();
+  }, []);
   return (
     <>
       <div
@@ -46,13 +68,13 @@ function Restaurants() {
         <RestaurantHeader />
 
         <div className="grid grid-cols-1 items-start gap-6  px-6 w-full justify-self-center min-w-0 ">
-          <DiningItem
-            image="/default_restaurant_Img.jpeg"
-            title="italian"
-            heading="TUDO Resturant"
-            location="Banani"
-          />
-          <DiningItem
+          {dinner &&
+            dinner.length > 0 &&
+            dinner.map((dinner, index) => (
+              <DiningItem key={index} dinner={dinner} />
+            ))}
+
+          {/* <DiningItem
             image="/restaurant_1.png"
             title="french , chinese"
             heading="Maize & Malt"
@@ -93,7 +115,7 @@ function Restaurants() {
             title="french"
             heading="L'Essence"
             location="Manhattan, NY"
-          />
+          /> */}
         </div>
 
         <Footer />

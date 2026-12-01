@@ -1,6 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-const initialState = { currentData: null };
+const initialState = { currentData: null, orders: null };
 
 const productSlice = createSlice({
   name: 'products',
@@ -9,9 +9,12 @@ const productSlice = createSlice({
     setCurrentData: (state, action) => {
       state.currentData = action.payload;
     },
+    setOrders: (state, action) => {
+      state.orders = action.payload;
+    },
   },
 });
 
-export const { setCurrentData } = productSlice.actions;
+export const { setCurrentData, setOrders } = productSlice.actions;
 
 export default productSlice.reducer;

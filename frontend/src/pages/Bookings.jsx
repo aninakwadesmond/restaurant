@@ -51,8 +51,24 @@ function Bookings() {
     fetchData();
   }, [currentData]);
 
-  function handleOrder() {
-    navigate('/booked/1');
+  const [isLoading, setIsLoading] = useState(false);
+
+  async function handleOrder() {
+    try {
+      setIsLoading(false);
+      const { data } = api.post('/orders', { products: currentData?._id });
+      console.log(data);
+      setIsLoading((prev) => !prev);
+      navigate('/booked/1');
+    } catch (error) {
+      console.log('error', error);
+      throw new Response(
+        JSON.stringify({
+          message: error?.response?.data?.message || 'Something went wrong',
+        }),
+        { status: 500 },
+      );
+    }
   }
 
   const SERVER_URL = import.meta.env.VITE_SERVER_URL;
@@ -146,6 +162,7 @@ function Bookings() {
               title={'book table'}
               style="bg-black text-white"
               onHandleOrder={handleOrder}
+              disable={isLoading}
             />
           </div>
         </div>
