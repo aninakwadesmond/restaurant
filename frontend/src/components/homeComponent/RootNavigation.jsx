@@ -16,6 +16,7 @@ import Dropdown from './Dropdown';
 import { useDispatch, useSelector } from 'react-redux';
 import { setDropdown, setShowModal, setUser } from '../../stores/HomeSlice';
 import Signin from '../logins/Signin';
+import Footer from './Footer';
 
 function RootNavigation() {
   const location = useLocation();
@@ -99,6 +100,10 @@ function RootNavigation() {
 
       <Outlet />
       {showModal && <Signin />}
+
+      <div className="w-full my-30">
+        <Footer />
+      </div>
     </div>
   );
 }

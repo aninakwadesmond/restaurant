@@ -11,6 +11,8 @@ import Booked from './pages/Booked';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { action as LoginAction } from './components/logins/Signin';
+import OwnersPortal, { action as RestaurantAction } from './pages/OwnersPortal';
+import ApprovedOwner from './pages/ApprovedOwner';
 
 const router = createBrowserRouter([
   {
@@ -26,6 +28,15 @@ const router = createBrowserRouter([
       { path: 'dashboard', element: <Reservation /> },
       { path: 'booking/:id', element: <Bookings />, loader: userLoader },
       { path: 'booked/:id', element: <Booked /> },
+      {
+        path: '/owner',
+        action: RestaurantAction,
+        children: [
+          { index: true, element: <OwnersPortal /> },
+          { path: 'approved', element: <ApprovedOwner /> },
+        ],
+      },
+      // { path: '/owner/approved' },
     ],
   },
 ]);

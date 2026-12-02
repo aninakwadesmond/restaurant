@@ -1,13 +1,13 @@
 import { Swiper } from 'swiper/react';
 import { FreeMode, Mousewheel, Navigation, Pagination } from 'swiper/modules';
 
-function BookingSwiper({ children }) {
+function BookingSwiper({ children, slidePerview = 2 }) {
   return (
     <div className="w-full h-150 overflow-hidden shadow-md ">
       <Swiper
         direction="vertical"
-        spacebetween={30}
-        slidesPerView={2}
+        spacebetween={10}
+        slidesPerView={slidePerview}
         freeMode={{ enabled: true, sticky: false }}
         grabCursor={true}
         simulateTouch={true}
@@ -21,7 +21,7 @@ function BookingSwiper({ children }) {
         mousewheel={{ forceToAxis: true, sensitivity: 1 }}
         // navigation
         pagination={{ clickable: true }}
-        className="w-[80%] mx-auto  h-full "
+        className="w-full mx-auto  h-full "
       >
         {children}
       </Swiper>

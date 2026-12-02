@@ -1,6 +1,7 @@
 const {
   getAllDinnerService,
   getSeletedDinnerService,
+  addRestaurantService,
 } = require('../services/dinner-service');
 
 async function getAllDinner(req, res) {
@@ -10,4 +11,13 @@ async function getSeletedDinner(req, res) {
   getSeletedDinnerService(req, res);
 }
 
-module.exports = { getAllDinner, getSeletedDinner, getSeletedDinnerService };
+async function addRestaurant(req, res) {
+  addRestaurantService(req, res);
+}
+
+module.exports = {
+  getAllDinner,
+  getSeletedDinner,
+  getSeletedDinnerService,
+  addRestaurant,
+};

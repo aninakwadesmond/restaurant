@@ -2,9 +2,22 @@ const { isValidObjectId } = require('mongoose');
 const { Dinner } = require('../models/dinner-model');
 const { validateDinner } = require('../validators/dinner-validator');
 
-async function getAllDinnerServicepost(req, res) {
-  const { error } = validateDinner({ ...req.body, image: req.file?.filename });
+async function addRestaurantService(req, res) {
+  console.log('hit start', {
+    ...req.body,
+    heading: req.body.cusineType,
+    title: req.body.restaurantName,
+    file: req.file,
+  });
+  const { error } = validateDinner({
+    ...req.body,
+    image: req.file.path,
+    heading: req.body.cusineType,
+    title: req.body.restaurantName,
+    slots: JSON.parse(req.body.slots),
+  });
 
+  console.log('validation error');
   if (error) {
     const errorMessage = error.details.map((detail) => ({
       field: detail.path[0],
@@ -13,6 +26,31 @@ async function getAllDinnerServicepost(req, res) {
 
     return res.status(400).json({ success: false, message: errorMessage });
   }
+
+  console.log('after validation');
+
+  const { id: user } = req.user;
+  console.log('userid', user);
+
+  try {
+    const restaurant = await Dinner.create({
+      ...req.body,
+      user,
+      heading: req.body.cusineType,
+      title: req.body.restaurantName,
+      slots: JSON.parse(req.body.slots),
+      image: req.file.path,
+    });
+    return res.status(200).json({ success: true, data: restaurant });
+  } catch (error) {
+    console.log(error?.message);
+    return res.status(500).json({
+      success: false,
+      message: error?.message || 'Something went wrong',
+    });
+  }
+
+  return res.status(200).json({ success: true, data: { user, ...req.body } });
 }
 
 async function getAllDinnerService(req, res) {
@@ -63,4 +101,8 @@ async function getSeletedDinnerService(req, res) {
   }
 }
 
-module.exports = { getAllDinnerService, getSeletedDinnerService };
+module.exports = {
+  getAllDinnerService,
+  getSeletedDinnerService,
+  addRestaurantService,
+};
