@@ -14,7 +14,7 @@ function DiningItem({ dinner }) {
     dispatch(setCurrentData(data));
     navigate(`/details/${data._id}`);
   }
-  const { image, title, heading, location, slots } = dinner;
+  const { image, title, heading, location, slots, price } = dinner;
   return (
     <div
       // to={`/details/${slots[Math.ceil(Math.random() * Number(slots.length))]}`}
@@ -38,7 +38,6 @@ function DiningItem({ dinner }) {
             {title}
           </p>
           <div className="flex items-center gap-2">
-            <p className="p font-semibold  text-orange-950 text-[.6rem]">$$$</p>
             <p className="  text-orange-950 flex items-center gap-1  font-bold text-[.9rem]">
               <FontAwesomeIcon
                 icon={faStar}
@@ -48,24 +47,29 @@ function DiningItem({ dinner }) {
             </p>
           </div>
         </div>
-        <div className="flex flex-col items-start gap-2">
-          <h4 className="font-bold tracking-tight text-xl text-gray-900 capitalize">
-            {heading}
-          </h4>
-          <div className="flex items-center gap-2">
-            <FontAwesomeIcon icon={faLocationDot} />
-            <p className="font-semibold text-[.8rem] tracking-widest text-gray-700">
-              {location}
-            </p>
+        <div className="flex items-center justify-between w-full">
+          <div className="flex flex-col items-start gap-2">
+            <h4 className="font-bold tracking-tight text-xl text-gray-900 capitalize">
+              {heading}
+            </h4>
+            <div className="flex items-center gap-2">
+              <FontAwesomeIcon icon={faLocationDot} />
+              <p className="font-semibold text-[.8rem] tracking-widest text-gray-700">
+                {location}
+              </p>
+            </div>
           </div>
+          <p className="p font-semibold  text-orange-950/70 text-[1.2rem] tracking-wide ">
+            {`$${price || price?.toFixed(2)}`}
+          </p>
         </div>
-        <div className="mt-8 flex flex-col gap-2 items-start justify-center">
+        <div className="mt-8 flex flex-col gap-2 items-start justify-center overflow-x-auto w-full table-scroll">
           <p className="uppercase text-[.6rem] tracking-[.2rem] font-semibold text-orange-950">
             quick reservation
           </p>
-          <div className="flex gap-2 items-center rounded-sm min-w-0">
+          <div className="flex gap-2 items-center rounded-sm min-w-max ">
             {slots.map((time, index) => (
-              <TimeReservation timer={`${time}:00`} key={index} />
+              <TimeReservation timer={time} key={index} />
             ))}
             <TimeReservation timer="all slots" bg="bg-white" />
           </div>

@@ -10,9 +10,11 @@ import Button from '../components/homeComponent/Button';
 import Footer from '../components/homeComponent/Footer';
 import { useNavigate } from 'react-router-dom';
 import Reference from '../components/Books/Reference';
+import { useSelector } from 'react-redux';
 
 function Booked() {
   const navigate = useNavigate();
+  const { currentData, orderInfo } = useSelector((state) => state.product);
 
   return (
     <>
@@ -35,20 +37,20 @@ function Booked() {
             <h3 className="uppercase tracking-wide text-[.6rem] font-semibold text-gray-700/90">
               reference code
               <span className="text-amber-900 tracking-wide pl-4">
-                gr-0521doc7
+                {orderInfo?.ordersDetails?.bookingCode}
               </span>
             </h3>
             <div className="flex flex-col gap-2 items-start">
               <Reference
                 icon={faCalendar}
-                value="Tuesday, November 24 , 2026"
+                value={orderInfo?.ordersDetails?.date}
               />
-              <Reference icon={faClock} value="22:00 PM" />
-              <Reference icon={faUsers} value="2 Guests" />
               <Reference
-                icon={faLocationDot}
-                value="115 Grenwish St, New York, NY 100006"
+                icon={faClock}
+                value={currentData?.createdAt.split('T')[1].split('.')[0]}
               />
+              <Reference icon={faUsers} value="2 Guests" />
+              <Reference icon={faLocationDot} value={currentData?.address} />
             </div>
           </div>
           <div className="flex flex-col items-start gap-3 w-[80%] justify-center">

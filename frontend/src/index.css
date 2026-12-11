@@ -31,4 +31,16 @@ body,
   .smooth-scroll {
     scroll-behaviour: smooth;
   }
+  .table-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .table-scroll:-webkit-scrollbar-track {
+    background: #f2f2f2;
+    border-radius: 10px;
+  }
+  .table-scroll:-webkit-scrollbar-thumb {
+    background: 'greeen';
+    border-radius: 10px;
+  }
 }

@@ -46,7 +46,11 @@ const dinnerSchema = new mongoose.Schema(
       maxlength: 60,
       required: true,
     },
-    // slots: [{ type: Number, min: 1, required: true }],
+    status: {
+      type: String,
+      enum: ['pending', 'confirmed', 'canceled', 'completed'],
+      default: 'pending',
+    }, // slots: [{ type: Number, min: 1, required: true }],
   },
   { timestamps: true },
 );

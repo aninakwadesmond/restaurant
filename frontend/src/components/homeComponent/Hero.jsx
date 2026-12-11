@@ -8,8 +8,23 @@ import { faLocationDot } from '@fortawesome/free-solid-svg-icons/faLocationDot';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useRef, useState } from 'react';
 import Button from './Button';
+import { useDispatch, useSelector } from 'react-redux';
+import { setSearch } from '../../stores/HomeSlice';
+import { toast } from 'react-toastify';
+import { useNavigate } from 'react-router-dom';
 
 function Hero() {
+  const { search } = useSelector((state) => state.home);
+  const navigate = useNavigate();
+
+  function handleSsearch() {
+    if (!search) {
+      toast.error('search field cannot be empty');
+      return;
+    }
+
+    navigate('/search');
+  }
   return (
     <div className="flex flex-col gap-y-6 min-w-0 w-full ">
       <div className="w-full flex flex-col  items-center justify-center gap-y-6 ">
@@ -27,14 +42,18 @@ function Hero() {
           icon={faSearch}
           placeholder="Search cuisines, restauranats..."
         />
-        <SearchLocation
+        {/* <SearchLocation
           icon={faLocationDot}
           placeholder="Location (e.g. Manhattan)"
-        />
+        /> */}
         <SetDate />
         <SelectNumberofGuest />
         {/* <ButtonFindTable /> */}
-        <Button style={'bg-black text-white'} title="find a table" />
+        <Button
+          style={'bg-black text-white'}
+          title="find a table"
+          onHandleOrder={handleSsearch}
+        />
       </div>
     </div>
   );
@@ -116,6 +135,13 @@ function SetDate() {
 }
 
 function SearchLocation({ icon, placeholder }) {
+  const { search } = useSelector((state) => state.home);
+
+  const dispatch = useDispatch();
+
+  function handleSearch(value) {
+    dispatch(setSearch(value));
+  }
   return (
     <div className="flex items-center justify-start gap-x-4 py-2">
       <FontAwesomeIcon icon={icon} className="text-gray-400" />
@@ -123,6 +149,8 @@ function SearchLocation({ icon, placeholder }) {
         type="text"
         placeholder={placeholder}
         className="text-[1rem] text-gray-800 tracking-tight outline-none w-full"
+        value={search}
+        onChange={(e) => handleSearch(e.target.value)}
       />
     </div>
   );

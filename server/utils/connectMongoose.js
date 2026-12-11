@@ -4,10 +4,13 @@ const { DINNERS } = require('../constant/DINNERS');
 
 async function connectMongoose() {
   try {
+    console.log('mongourl', process.env.MONGO_URL);
     await mongoose.connect(process.env.MONGO_URL);
 
+    console.log('afterConnects', process.env.MONGO_URL);
+
     // have 10 product stored in the db
-    const getDinners = await Dinner.find().skip(0).limit(10);
+    // const getDinners = await Dinner.find().skip(0).limit(10);
 
     // if (getDinners.length > 0) {
     //   console.log('Connected to db');

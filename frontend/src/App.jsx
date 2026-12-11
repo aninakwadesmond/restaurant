@@ -13,6 +13,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { action as LoginAction } from './components/logins/Signin';
 import OwnersPortal, { action as RestaurantAction } from './pages/OwnersPortal';
 import ApprovedOwner from './pages/ApprovedOwner';
+import AdminPortal from './pages/AdminPortal';
 
 const router = createBrowserRouter([
   {
@@ -29,14 +30,14 @@ const router = createBrowserRouter([
       { path: 'booking/:id', element: <Bookings />, loader: userLoader },
       { path: 'booked/:id', element: <Booked /> },
       {
-        path: '/owner',
-        action: RestaurantAction,
+        path: 'owner',
+
         children: [
-          { index: true, element: <OwnersPortal /> },
+          { index: true, element: <OwnersPortal />, action: RestaurantAction },
           { path: 'approved', element: <ApprovedOwner /> },
         ],
       },
-      // { path: '/owner/approved' },
+      { path: 'admin', element: <AdminPortal /> },
     ],
   },
 ]);
@@ -52,6 +53,7 @@ function App() {
         closeOnClick
         pauseOnHover
         theme="colored"
+        className={'text-[.8rem] '}
       />
       <RouterProvider router={router} />
     </Provider>

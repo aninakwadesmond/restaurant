@@ -173,7 +173,7 @@ async function loginUserService(req, res) {
   try {
     const userExist = await Users.findOne({
       $or: [{ email }, { password }],
-    }).select('fullName , email , phoneNumber , password');
+    }).select('fullName , email , phoneNumber , password , role');
 
     console.log('userExist', userExist);
 
@@ -199,7 +199,7 @@ async function loginUserService(req, res) {
     return res.status(200).json({
       success: true,
       message: 'Successfully login',
-      data: _.pick(userExist, ['fullName', 'email', 'phoneNumber']),
+      data: _.pick(userExist, ['fullName', 'email', 'phoneNumber', 'role']),
     });
   } catch (error) {
     return res
@@ -224,8 +224,10 @@ async function getUserByIdServer(req, res) {
   // const id = req.params?.id || req.user?.id;
   try {
     const user = await Users.findById(id).select(
-      'fullName , email , phoneNumber ',
+      'fullName , email , phoneNumber , role ',
     );
+
+    console.log('user to be sent', user);
 
     return res.status(200).json({ suceess: true, data: user });
   } catch (error) {
@@ -303,7 +305,7 @@ async function verifyTokenServer(req, res) {
     const decode = jwt.decode(token, process.env.JWT_SECRET_KEY);
 
     const user = await Users.findById(decode.id).select(
-      'fullName , email , phoneNumber',
+      'fullName , email , phoneNumber, role ',
     );
 
     if (token) {

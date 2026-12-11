@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Button from './Button';
 import { useDispatch, useSelector } from 'react-redux';
 import { setDropdown, setShowModal, setUser } from '../../stores/HomeSlice';
@@ -7,8 +7,14 @@ import { toast } from 'react-toastify';
 
 function Dropdown() {
   const dispatch = useDispatch();
-
+  const { user } = useSelector((state) => state.home);
+  const navigate = useNavigate();
   function handleShowModal() {
+    if (user) {
+      navigate('/dashboard');
+      handleDropModal();
+      return;
+    }
     dispatch(setShowModal());
     handleDropModal();
   }
@@ -28,9 +34,9 @@ function Dropdown() {
     }
   }
 
-  const { user } = useSelector((state) => state.home);
+  // const { user } = useSelector((state) => state.home);
   return (
-    <div className="w-full h-80  flex flex-col gap-8   px-6 py-5 shadow-md z-40 bg-white  ">
+    <div className="w-full h-auto  flex flex-col gap-8   px-6 py-5 shadow-md z-40 bg-white  ">
       <div className="flex flex-col items-start  gap-4">
         <Link
           className="font-semibold text-black/80 tracking-wide"
@@ -69,7 +75,7 @@ function SignUp() {
 }
 
 function LoginUi({ user, onClick }) {
-  const { fullName: name, email } = user;
+  const { fullName: name, email, role } = user;
   console.log('name', name, 'user', user);
   return (
     <div className="flex flex-col w-fulll gap-2">
@@ -92,6 +98,23 @@ function LoginUi({ user, onClick }) {
         <h3 className="font-semibold  text-black/70 text-[.9rem] tracking-wide">
           My Bookings
         </h3>
+        {role === 'admin' && (
+          <Link
+            className="font-semibold  text-black/70 text-[.9rem] tracking-wide"
+            to="/admin"
+          >
+            admin page
+          </Link>
+        )}
+        {role === 'customer' && (
+          <Link
+            className="font-semibold  text-black/70 text-[.9rem] tracking-wide"
+            to="/owner/approved"
+          >
+            owner page
+          </Link>
+        )}
+
         <div className="w-40 ">
           <Button
             style=" h-10 text-red-900"

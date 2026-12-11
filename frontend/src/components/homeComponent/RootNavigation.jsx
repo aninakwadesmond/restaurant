@@ -17,6 +17,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setDropdown, setShowModal, setUser } from '../../stores/HomeSlice';
 import Signin from '../logins/Signin';
 import Footer from './Footer';
+import { useRef } from 'react';
 
 function RootNavigation() {
   const location = useLocation();
@@ -70,10 +71,33 @@ function RootNavigation() {
     // dispatch(setDropdown('false'));
   }, [pathname]);
 
+  const screenRef = useRef(null);
+  useEffect(() => {
+    function handleClose(event) {
+      if (!event) return;
+      if (screenRef.current && screenRef.current.contains(event.target)) {
+        dispatch(setDropdown());
+      }
+    }
+
+    window.addEventListener('mousedown', handleClose);
+
+    return () => {
+      window.removeEventListener('mousedown', handleClose);
+    };
+  }, []);
+
   return (
     <div
-      className={`relative  no-scrollbar smooth-scroll w-full  container overflow-x-hidden`}
+      className={`relative  no-scrollbar smooth-scroll w-full  container overflow-x-hidden  `}
     >
+      {dropdown && (
+        <div
+          className="absolute w-full h-full bg-black/80 top-0 left-0 right-0 bottom-0 z-10 "
+          ref={screenRef}
+        ></div>
+      )}
+
       <div
         className={`flex flex-col  top-0 left-0 z-30  fixed ${showModal ? 'blur-xs' : ''} ${isScrolled ? 'bg-white shadow-sm' : 'bg-transparent'} transition-all duration-300 ease-in-out shadow-sm`}
       >

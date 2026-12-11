@@ -3,7 +3,7 @@ const { Users } = require('../models/user-model');
 
 async function validateUserToken(req, res, next) {
   const token = req.cookies?.jwt || req.cookies?.token;
-  console.log(token, req.cookies);
+  // console.log(token, req.cookies);
 
   if (!token)
     return res

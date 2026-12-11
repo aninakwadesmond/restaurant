@@ -3,7 +3,8 @@ import { FreeMode, Mousewheel, Navigation, Pagination } from 'swiper/modules';
 
 function BookingSwiper({ children, slidePerview = 2 }) {
   return (
-    <div className="w-full h-150 overflow-hidden shadow-md ">
+    <div className=" w-full h-150 overflow-hidden">
+      {/* w-full h-150 overflow-hidden shadow-md  */}
       <Swiper
         direction="vertical"
         spacebetween={10}
@@ -21,7 +22,7 @@ function BookingSwiper({ children, slidePerview = 2 }) {
         mousewheel={{ forceToAxis: true, sensitivity: 1 }}
         // navigation
         pagination={{ clickable: true }}
-        className="w-full mx-auto  h-full "
+        className="w-full mx-auto h-full  "
       >
         {children}
       </Swiper>

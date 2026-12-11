@@ -13,6 +13,7 @@ import Footer from '../components/homeComponent/Footer';
 import {
   Form,
   useActionData,
+  useNavigate,
   useNavigation,
   useSubmit,
 } from 'react-router-dom';
@@ -21,6 +22,7 @@ import { setOwnerSlots } from '../stores/productSlice';
 import api from '../../axios/api';
 import { useEffect } from 'react';
 import { PortalHeader } from '../components/restaurant/PortalHeader';
+import ToggleAdmin from '../components/homeComponent/ToggleAmin';
 
 function OwnersPortal() {
   const { ownerSlots } = useSelector((state) => state.product);
@@ -30,30 +32,43 @@ function OwnersPortal() {
 
   const actionData = useActionData();
   const navigation = useNavigation();
+  const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    if (navigation.state !== 'submitting') return;
+    if (!actionData) return;
+    setIsLoading(false);
+    navigate('/owner/approved');
   }, [actionData]);
   function handleSubmit(e) {
     e.preventDefault();
+    setIsLoading(true);
+
+    console.log('ready to submit');
     setIsSubmitting((prev) => prev);
     const formData = new FormData(e.target);
     // const response = Object.fromEntries(data.entries());
 
     formData.append('slots', JSON.stringify(ownerSlots));
+    console.log('inputs', formData);
 
     submit(formData, { method: 'post', encType: 'multipart/form-data' });
     // console.log('form data + slots', { ...response, slots: ownerSlots });
   }
   return (
     <div className="px-6">
+      <ToggleAdmin />
       <PortalHeader />
-      <SetupRestaurant onSubmit={handleSubmit} isSubmit={isSubmit} />
+      <SetupRestaurant
+        onSubmit={handleSubmit}
+        isSubmit={isSubmit}
+        isLoading={isLoading}
+      />
     </div>
   );
 }
 
-function AvailableSlots({ title, onSubmit, isSubmit }) {
+function AvailableSlots({ title, onSubmit, isSubmit, isLoading }) {
   const [slots, setSlots] = useState([]);
   const actionData = useActionData();
 
@@ -151,7 +166,7 @@ function AvailableSlots({ title, onSubmit, isSubmit }) {
           title={'register restaurant'}
           // onHandleOrder={onSubmit}
           type="submit"
-          disable={isSubmit}
+          disable={isLoading}
         />
       </div>
     </div>
@@ -305,7 +320,7 @@ function TextArea({ title, ...props }) {
   );
 }
 
-function SetupRestaurant({ onSubmit, isSubmit }) {
+function SetupRestaurant({ onSubmit, isSubmit, isLoading }) {
   return (
     <Form
       method="post"
@@ -371,13 +386,18 @@ function SetupRestaurant({ onSubmit, isSubmit }) {
           name="tags"
           placeholder="Romantic , Rooftop, Michelin Star"
         />
-        <AvailableSlots title={'available slots'} isSubmit={isSubmit} />
+        <AvailableSlots
+          title={'available slots'}
+          isSubmit={isSubmit}
+          isLoading={isLoading}
+        />
       </div>
     </Form>
   );
 }
 
 export async function action({ request, params }) {
+  console.log('started', 'action hit');
   try {
     const response = await request.formData();
     const data = Object.fromEntries(response.entries());
@@ -394,7 +414,9 @@ export async function action({ request, params }) {
     const { data: apiData } = await api.post('/dinner', response, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
+
     console.log('data from fetch', apiData?.data);
+    return apiData;
   } catch (error) {
     console.log(error?.response?.data?.message);
     throw new Response(

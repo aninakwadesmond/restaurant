@@ -1,6 +1,12 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-const initialState = { currentData: null, orders: null, ownerSlots: [] };
+const initialState = {
+  currentData: null,
+  orders: null,
+  ownerSlots: [],
+  ordersDetails: null,
+  orderInfo: {},
+};
 
 const productSlice = createSlice({
   name: 'products',
@@ -8,6 +14,9 @@ const productSlice = createSlice({
   reducers: {
     setCurrentData: (state, action) => {
       state.currentData = action.payload;
+    },
+    setOrdersDetails: (state, action) => {
+      state.ordersDetails = action.payload;
     },
     setOrders: (state, action) => {
       state.orders = action.payload;
@@ -23,10 +32,17 @@ const productSlice = createSlice({
       }
       state.ownerSlots = [...state.ownerSlots, action.payload];
     },
+    setOrderInfo: (state, action) => {
+      state.orderInfo = action.payload;
+    },
   },
 });
-
-export const { setCurrentData, setOrders, setOwnerSlots } =
-  productSlice.actions;
+export const {
+  setCurrentData,
+  setOrders,
+  setOwnerSlots,
+  setOrdersDetails,
+  setOrderInfo,
+} = productSlice.actions;
 
 export default productSlice.reducer;

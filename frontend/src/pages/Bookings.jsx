@@ -52,16 +52,17 @@ function Bookings() {
   }, [currentData]);
 
   const [isLoading, setIsLoading] = useState(false);
+  // const { orderInfo } = useSelector((state) => state.product);
 
   async function handleOrder() {
     try {
       setIsLoading(false);
-      const { data } = api.post('/orders', { products: currentData?._id });
-      console.log(data);
+      const { data } = await api.post('/orders', orderInfo);
+      console.log(' data from handleOrder', orderInfo, data);
       setIsLoading((prev) => !prev);
-      navigate('/booked/1');
+      navigate(`/booked/${currentData?._id}`);
     } catch (error) {
-      console.log('error', error);
+      console.log('error', error, error?.response);
       throw new Response(
         JSON.stringify({
           message: error?.response?.data?.message || 'Something went wrong',
@@ -72,6 +73,8 @@ function Bookings() {
   }
 
   const SERVER_URL = import.meta.env.VITE_SERVER_URL;
+
+  const { orderInfo } = useSelector((state) => state.product);
   return (
     <>
       <div className="pt-25 px-6 bg-white ">
@@ -113,13 +116,21 @@ function Bookings() {
             <DateTimerBooking
               icon={faCalendar}
               title="Date"
-              value="Nov 23, 2026"
+              value={currentData?.createdAt
+                .split('T')[0]
+                .split('-')
+                .reverse()
+                .join('/')}
             />
-            <DateTimerBooking icon={faClock} title="Time" value="21:30 PM" />
+            <DateTimerBooking
+              icon={faClock}
+              title="Time"
+              value={currentData?.createdAt.split('T')[1].split('.')[0]}
+            />
             <DateTimerBooking
               icon={faUserGroup}
               title="Party Size"
-              value="2 Guests"
+              value={`${orderInfo?.ordersDetails?.guest} Guest`}
             />
           </div>
           <div className="flex flex-col gap-2">

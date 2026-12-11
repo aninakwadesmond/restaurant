@@ -19,8 +19,9 @@ import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { setShowModal } from '../stores/HomeSlice';
 import axios from 'axios';
-import { setOrders } from '../stores/productSlice';
+import { setOrders, setOrdersDetails } from '../stores/productSlice';
 import { useState } from 'react';
+import NoOrders from '../components/Books/NoOrders';
 
 const SERVER_URL = import.meta.env.VITE_SERVER_URL;
 function Reservation() {
@@ -45,8 +46,11 @@ function Reservation() {
       try {
         const { data } = await api.get('/orders');
 
-        console.log('get ordered product', data?.data?.products);
+        console.log(',data', data);
+
+        console.log('get ordered product', data?.data?.products, data?.data);
         dispatch(setOrders(data?.data?.products));
+        dispatch(setOrdersDetails(data?.data?.ordersDetails));
       } catch (error) {
         console.log('error49 ', error);
         throw new Response(
@@ -113,6 +117,7 @@ function Reservation() {
         </BookingSwiper> */}
 
         {/* </div> */}
+        <OrdersTable />
       </div>
       <div className="flex flex-col gap-4 w-full mt-10 ">
         <h4 className="w-full font-semibold text-black/80 text-[1.4rem] tracking-tight ">
@@ -129,27 +134,99 @@ function Reservation() {
   );
 }
 
-function NoOrders() {
+function OrdersTable({ order }) {
+  const { ordersDetails } = useSelector((state) => state.product);
   return (
-    <div className="h-60 w-full shadow-lg rounded-md flex flex-col items-center justify-center gap-2 bg-white">
-      <FontAwesomeIcon
-        icon={faCalendarAlt}
-        className="text-[3rem] text-black/20"
-      />
-      <p className="text-black/60 font-semibold italic text-[.8rem]">
-        No upcoming reservations scheduled
+    <div className="w-full mt-9">
+      <p className="font-semibold tracking-wide mb-3 text-[1.3rem] text-gray-950/70 capitalize">
+        Order history
       </p>
-      <div className="w-full cursor-pointer mx-auto flex  flex-col items-center justify-center">
-        <Link
-          to={'/search'}
-          className="bg-black h-8 px-6 rounded-sm  text-white uppercase text-[.8rem] shadow-lg flex flex-col items-center justify-center  font-semibold"
-        >
-          book a table
-        </Link>
+      <div className="max-w-full rounded-md shadow overflow-x-auto overflow-y-auto max-h-100  scroll-smooth table-scroll">
+        <table className="min-w-max ">
+          <thead className="">
+            <tr className="[&>th]:px-2 [&>th]:py-2 [&>th]:text-center [&>th]:capitalize [&>th]:text-[.8rem] [&>th]:text-gray-950/60 [&>th]:tracking-wide">
+              <th>order Image</th>
+              <th>restaurant name</th>
+              <th>bookingCode</th>
+              <th>guests</th>
+              <th>time</th>
+              <th>date </th>
+              <th>status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ordersDetails &&
+              ordersDetails?.length > 0 &&
+              ordersDetails.map((order, index) => (
+                <OrderItem order={order} key={index} index={index} />
+              ))}
+            {/* <OrderItem />
+            <OrderItem /> */}
+            {/* <OrderItem />
+            <OrderItem />
+            <OrderItem />
+            <OrderItem />
+            <OrderItem />
+            <OrderItem />
+            <OrderItem /> */}
+          </tbody>
+        </table>
       </div>
     </div>
   );
 }
+
+function OrderItem({ order, index }) {
+  const { restaurantName, bookingCode, guests, time, date, status } = order;
+
+  const { orders } = useSelector((state) => state.product);
+  return (
+    <tr className=" [&>td]:px-2 [&>td]:py-2 [&>td]:capitalize [&>td]:text-[.7rem] [&>td]:font-semibold [&>td]:text-black/60 [&>td]:text-center">
+      <td className="">
+        <div className="w-15 h-10 rounded-md shadow overflow-hidden ">
+          <img
+            src={`${SERVER_URL}/${orders[index]['image']}`}
+            alt="image"
+            className={`w-full h-full object-cover ${status === 'cancelled' ? 'contrast-50' : status === 'completed' ? 'contrast-125' : 'contrast-60'}`}
+          />
+        </div>
+      </td>
+      <td>{restaurantName} </td>
+      <td>{bookingCode}</td>
+      <td>{guests}</td>
+      <td>{date.split('T')[1].split('.')[0]} </td>
+      <td>{date.split('T')[0].split('-').reverse().join('/')}</td>
+      <td>
+        <button
+          className={`text-center bg-green outline-0 border border-gray-900/10 py-1 shadow rounded-md px-3 text-[.6rem] tracking-tight text-gray-600/70 ${status === 'cancelled' ? 'bg-red-400 text-white' : status === 'completed' ? 'bg-green-400 text-white' : 'animate-pulse'}`}
+        >
+          {status}
+        </button>
+      </td>
+    </tr>
+  );
+}
+// function NoOrders() {
+//   return (
+//     <div className="h-60 w-full shadow-lg rounded-md flex flex-col items-center justify-center gap-2 bg-white">
+//       <FontAwesomeIcon
+//         icon={faCalendarAlt}
+//         className="text-[3rem] text-black/20"
+//       />
+//       <p className="text-black/60 font-semibold italic text-[.8rem]">
+//         No upcoming reservations scheduled
+//       </p>
+//       <div className="w-full cursor-pointer mx-auto flex  flex-col items-center justify-center">
+//         <Link
+//           to={'/search'}
+//           className="bg-black h-8 px-6 rounded-sm  text-white uppercase text-[.8rem] shadow-lg flex flex-col items-center justify-center  font-semibold"
+//         >
+//           book a table
+//         </Link>
+//       </div>
+//     </div>
+//   );
+// }
 function Booking({ book }) {
   const dispatch = useDispatch();
 

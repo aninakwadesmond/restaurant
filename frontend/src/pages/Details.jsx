@@ -18,7 +18,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { setShowModal } from '../stores/HomeSlice';
 import api from '../../axios/api';
-import { setCurrentData } from '../stores/productSlice';
+import { setCurrentData, setOrderInfo } from '../stores/productSlice';
+import { toast } from 'react-toastify';
 // import { useLocation } from 'react-router-dom';
 
 const SERVER_URL = import.meta.env.VITE_SERVER_URL;
@@ -29,6 +30,21 @@ function Details() {
     guest: '2 ',
     bookingDate: '22/11/2026',
   });
+
+  const [slots, setSlots] = useState([]);
+
+  function handleAddActiveSlots(slot) {
+    console.log('incoming slots', slot);
+    if (slots.includes(slot)) {
+      console.log('incoming slots', slot);
+      return setSlots((prevSlot) =>
+        [...prevSlot].filter((selectedSlot) => selectedSlot !== slot),
+      );
+    }
+    console.log('loading slots', slot);
+
+    setSlots((slots) => [...slots, slot]);
+  }
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -62,7 +78,27 @@ function Details() {
     setUser((user) => ({ ...user, [field]: value }));
   }
 
+  const [isLoading, setIsLoading] = useState(false);
   function handleOrder() {
+    setIsLoading(true);
+    setIsLoading();
+    if (!slots.length > 0) {
+      return toast.error('time required!');
+    }
+    dispatch(
+      setOrderInfo({
+        products: currentData?._id,
+        ordersDetails: {
+          productId: currentData?._id,
+          restaurantName: currentData?.restaurantName,
+          bookingCode: `GHA-${Math.floor(Math.random() * 900000 + 100000)}`,
+          guest: user?.guest,
+          date: user?.bookingDate,
+          slots,
+        },
+      }),
+    );
+    setIsLoading(false);
     navigate(`/booking/${currentData?._id}`);
   }
 
@@ -106,15 +142,19 @@ function Details() {
               </p>
               <p className="font-semibold text-white text-[.9rem] ">
                 <FontAwesomeIcon icon={faDotCircle} className="text-[.6rem]" />{' '}
-                Price:$$
+                Price:{`$${currentData?.price.toFixed(2)}`}
               </p>
             </div>
           </div>
         </div>
       </div>
       <div className="w-full px-8 flex items-center justify-between">
-        <Activity icon={faHatCowboy} title="chef" place="Sumaiya" />
-        <Activity icon={faCutlery} title="cusine" place="Italian" />
+        <Activity icon={faHatCowboy} title="chef" place={currentData?.chef} />
+        <Activity
+          icon={faCutlery}
+          title="cusine"
+          place={currentData?.cusineType}
+        />
         <Activity icon={faClock} title="opening" place="5:00 PM - 11:00 PM" />
       </div>
       <div className="w-full px-6">
@@ -147,7 +187,11 @@ function Details() {
               onSetUser={onSetUser}
               title="date"
             />
-            <AvailableTImes />
+            <AvailableTImes
+              onSelectTime={handleAddActiveSlots}
+              slots={slots}
+              isLoading={isLoading}
+            />
 
             {isUser ? (
               <Button
@@ -182,21 +226,24 @@ function OrderRight() {
   );
 }
 
-function AvailableTImes() {
+function AvailableTImes({ onSelectTime, slots, isLoading }) {
   const { currentData } = useSelector((state) => state.product);
+
   return (
     <div className="flex flex-col gap-2">
       <h2 className="font-semibold text-black/50 uppercase tracking-tight text-[.7rem]">
         Available times
       </h2>
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4   w-full overflow-x-auto table-scroll bg-amber-50/20">
         {currentData &&
           currentData?.slots.map((slot) => (
             <button
               type="button"
-              className=" px-6 rounded-sm border-[.1rem] border-black/20 py-2  w-26 text-[.6rem] font-semibold text-black/80 tracking-wide "
+              className={` px-6 rounded-sm border-[.1rem] border-black/20 py-2  w-26 text-[.6rem] font-semibold  tracking-wide   ${slots.includes(slot) ? 'bg-black/90 text-white' : 'text-black/80 bg-white'} ${isLoading ? 'blur-xs' : ''}`}
+              disabled={isLoading}
+              onClick={() => onSelectTime(slot)}
             >
-              {`${slot}:00`}
+              {`${slot}`}
             </button>
           ))}
       </div>
@@ -205,6 +252,11 @@ function AvailableTImes() {
 }
 
 function SelecUserBoard({ ref, user, onSetUser, check = '', title }) {
+  // const dispatch = useDispatch();
+
+  // function handleSetGuest(guest) {
+  //   dispatch(setOrderInfo(guest));
+  // }
   return (
     <div className="flex flex-col gap-1 w-full">
       <h2 className="font-semibold text-black/50 uppercase tracking-tight text-[.7rem]">
